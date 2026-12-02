@@ -1,0 +1,11 @@
+{{- with site.Params.homeInfoParams }}
+<section class="cover" aria-labelledby="cover-title">
+  <div class="cover-body">
+    <div class="cover-deco" aria-hidden="true"><span class="d-b"></span><span class="d-a"></span></div>
+    <p class="kicker">//: {{ (urls.Parse site.BaseURL).Host }}</p>
+    <h1 id="cover-title"><span class="hl">{{ .Title | markdownify }}</span></h1>
+    <p class="cover-blurb"><span class="hl hl-2">{{ .Content | markdownify }}</span></p>
+    {{ partial "social_icons.html" (dict "align" .AlignSocialIconsTo) }}
+  </div>
+</section>
+{{- end -}}

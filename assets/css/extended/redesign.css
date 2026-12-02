@@ -1,0 +1,493 @@
+/* Field-guide look on top of PaperMod.
+   Everything here overrides the theme. All colors derive from the
+   palette below: two accents and a hue that tints the page and text. */
+
+@font-face {
+  font-family: "Geist";
+  src: url("/fonts/Geist-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url("/fonts/GeistMono-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+/* ---------- Palette ----------
+   Ocean Pale: #CD5C5C #FA8072 #F0E68C #66CDAA #5F9EA0.
+   Salmon leads, aquamarine is the second color, Indian red the dark shade. */
+
+:root {
+  --hue: 30;
+  --accent: #FA8072;
+  --accent-2: #66CDAA;
+  --accent-deep: #CD5C5C;
+}
+
+/* ---------- Tokens ---------- */
+
+:root,
+:root[data-theme="dark"] {
+  --paper: light-dark(oklch(96.5% 0.012 var(--hue)), oklch(17% 0.012 var(--hue)));
+  --ink: light-dark(oklch(18% 0.012 var(--hue)), oklch(93% 0.012 var(--hue)));
+  --ink-muted: color-mix(in oklch, var(--ink) 62%, var(--paper));
+  --rule: color-mix(in oklch, var(--ink) 26%, var(--paper));
+  --tint: color-mix(in oklch, var(--accent) 14%, var(--paper));
+  /* Text on an accent fill: always dark, both accents are light. */
+  --on-accent: oklch(16% 0.012 var(--hue));
+
+  --font-sans: "Geist", system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, monospace;
+
+  --step-0: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+  --step-1: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
+  --step-2: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+  --step-title: clamp(2.5rem, 1.6rem + 3.6vw, 4.5rem);
+  --step-cover: clamp(4rem, 2.5rem + 6vw, 8.5rem);
+  --space-band: clamp(2rem, 1rem + 4vw, 4.5rem);
+
+  /* PaperMod's own tokens, mapped onto ours. */
+  --theme: var(--paper);
+  --entry: var(--paper);
+  --primary: var(--ink);
+  --secondary: var(--ink-muted);
+  --content: var(--ink);
+  --tertiary: var(--rule);
+  --border: var(--rule);
+  --code-bg: var(--tint);
+  --radius: 0;
+}
+
+/* ---------- Base ---------- */
+
+:root {
+  scrollbar-gutter: stable;
+  text-wrap: pretty;
+  overflow-wrap: break-word;
+  /* Geist has no italic: allow a synthesized oblique, never a fake bold. */
+  font-synthesis-weight: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+h1, h2, h3, h4 { text-wrap: balance; }
+
+/* PaperMod paints list pages with --code-bg. */
+.list,
+[data-theme="dark"] .list { background: var(--paper); }
+
+body {
+  font-family: var(--font-sans);
+  font-size: var(--step-0);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: max(2px, 0.08em) solid currentColor;
+  outline-offset: 0.25em;
+}
+
+.kicker,
+.post-meta,
+.entry-footer,
+.nav,
+.footer,
+.toc,
+.post-tags,
+.paginav,
+.archive-meta,
+.archive-count,
+.terms-tags,
+.pagination {
+  font-family: var(--font-mono);
+}
+
+/* Black label with accent text, like "//: SECTION 1". */
+.kicker {
+  justify-self: start;
+  inline-size: fit-content;
+  margin: 0;
+  padding: 0.3em 0.8em;
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  background: var(--on-accent);
+  color: var(--accent);
+  /* Keeps the label's edge visible on a dark page. */
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+/* ---------- Page grid ----------
+   main is a content grid so bands can go edge to edge. */
+
+.main {
+  --gutter: 1.5rem;
+  --content: 42rem;
+  max-width: none;
+  padding-inline: 0;
+  display: grid;
+  align-content: start;
+  grid-template-columns:
+    [full-width-start] minmax(var(--gutter), 1fr)
+    [content-start] min(100% - var(--gutter) * 2, var(--content)) [content-end]
+    minmax(var(--gutter), 1fr) [full-width-end];
+}
+.main > * { grid-column: content; }
+
+.post-single {
+  grid-column: full-width;
+  display: grid;
+  grid-template-columns: inherit;
+}
+.post-single > * { grid-column: content; }
+
+/* ---------- Bands (post title, page titles) ---------- */
+
+.post-single > .band,
+.main > .page-header {
+  grid-column: full-width;
+  display: grid;
+  grid-template-columns: inherit;
+  gap: 1.5rem;
+  padding-block: var(--space-band);
+  margin-block: calc(-1 * var(--gap)) 3rem;
+  margin-inline: 0;
+  background: var(--accent);
+  color: var(--on-accent);
+  border-block-end: 1px dashed var(--on-accent);
+}
+.band > *,
+.main > .page-header > * { grid-column: content; }
+
+/* Index pages (archive, tags, search) open with the second color,
+   the way the guide alternates its section openers. */
+.main > .page-header { background: var(--accent-2); }
+
+.post-title,
+.page-header h1 {
+  margin: 0;
+  font-size: var(--step-title);
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  color: inherit;
+}
+.band .post-description { font-size: var(--step-1); color: inherit; }
+.band .post-meta {
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: inherit;
+}
+.page-header .breadcrumbs { display: none; }
+.page-header a { color: inherit; }
+
+/* ---------- Header and footer ---------- */
+
+.header { border-block-end: 1px dashed var(--rule); }
+.logo a { font-family: var(--font-mono); font-size: 1.25rem; font-weight: 600; }
+#menu a { font-size: 0.95rem; }
+#menu .active {
+  border-block-end: 0;
+  text-decoration: underline 2px var(--accent-deep);
+  text-underline-offset: 0.35em;
+}
+
+button#theme-toggle { border-radius: 0; }
+button#theme-toggle:active { transform: scale(0.95); }
+
+.footer {
+  border-block-start: 1px dashed var(--rule);
+  margin-block-start: 3rem;
+  padding-block: 1.5rem;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.top-link { border-radius: 0; background: var(--ink); color: var(--paper); }
+
+/* ---------- Post body ---------- */
+
+.post-content {
+  color: var(--ink);
+  line-height: 1.6;
+}
+.post-content h2,
+.post-content h3 {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.post-content h2 {
+  margin-block-start: 3rem;
+  padding-block-start: 1.5rem;
+  border-block-start: 1px dashed var(--rule);
+}
+.post-content a {
+  box-shadow: none;
+  text-decoration: underline 1px;
+  text-underline-offset: 0.2em;
+}
+.post-content a:active { background: var(--accent); color: var(--on-accent); }
+@media (hover: hover) and (pointer: fine) {
+  .post-content a:hover {
+    background: var(--accent);
+    color: var(--on-accent);
+    text-decoration-color: transparent;
+  }
+}
+
+.post-content :not(pre) > code {
+  font-family: var(--font-mono);
+  margin-inline: 0.1em;
+  font-size: 0.85em;
+  border-radius: 0;
+  background: var(--tint);
+  border: 1px solid color-mix(in oklch, var(--accent-deep) 35%, transparent);
+}
+.post-content pre code,
+.post-content .highlight pre,
+.post-content .highlight:not(table) {
+  font-family: var(--font-mono);
+  border-radius: 0;
+}
+
+.post-content blockquote {
+  margin-inline: 0;
+  padding: 0.75rem 1.25rem;
+  border-inline-start: 4px solid var(--accent);
+  background: var(--tint);
+  color: var(--ink);
+}
+
+/* Tables in the guide's style: black header row in mono caps. */
+.post-content table:not(.highlighttable, .highlight table) {
+  border: 1px solid var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.post-content table:not(.highlighttable, .highlight table) th {
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.post-content table:not(.highlighttable, .highlight table) td {
+  border-color: var(--rule);
+}
+
+/* Figures sit on a tinted dotted panel, like the guide's diagrams. */
+.post-content img {
+  margin-inline: auto;
+  padding: 1rem;
+  border-radius: 0;
+  border: 1px solid var(--rule);
+  background:
+    radial-gradient(circle, var(--rule) 0.6px, transparent 0.8px) 0 0 / 12px 12px,
+    var(--tint);
+}
+.post-content figure > figcaption,
+.post-content figure > figcaption > p {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.post-content hr { background: none; border-block-start: 1px dashed var(--rule); }
+.footnotes { font-size: 0.9em; }
+
+.toc {
+  margin-block-end: 2.5rem;
+  border-radius: 0;
+  border: 1px dashed var(--rule);
+  background: transparent;
+  font-size: 0.85rem;
+}
+
+/* ---------- Post footer ---------- */
+
+.post-tags a {
+  border-radius: 0;
+  border: 1px solid var(--rule);
+  background: var(--paper);
+  font-size: 0.8rem;
+  text-transform: lowercase;
+}
+.post-tags a:active { background: var(--accent); color: var(--on-accent); }
+@media (hover: hover) and (pointer: fine) {
+  .post-tags a:hover { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+}
+
+.paginav {
+  border-radius: 0;
+  border: 1px solid var(--rule);
+  background: var(--tint);
+}
+.paginav .title { letter-spacing: 0.1em; color: var(--ink-muted); }
+.share-buttons a svg { border-radius: 0; }
+
+/* ---------- Post list cards ---------- */
+
+.main { counter-reset: entry; }
+
+.post-entry {
+  counter-increment: entry;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-block-end: 1.25rem;
+  padding: 1.5rem;
+  border-radius: 0;
+  border: 1px solid var(--rule);
+  background: var(--paper);
+  transition: none;
+}
+.post-entry:active { transform: scale(0.98); }
+@media (prefers-reduced-motion: no-preference) {
+  .post-entry { transition: transform 160ms ease-out, background-color 160ms ease-out; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .post-entry:hover { background: var(--tint); border-color: var(--accent-deep); }
+}
+.post-entry:has(.entry-link:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
+.entry-link:focus-visible { outline: 2px solid transparent; }
+
+/* Date and reading time move above the title, as a mono label. */
+.post-entry .entry-footer {
+  order: -1;
+  line-height: 1.8;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+.post-entry .entry-footer::before {
+  content: counter(entry, decimal-leading-zero);
+  margin-inline-end: 0.75rem;
+  padding: 0.15em 0.45em;
+  border: 1px solid var(--accent-deep);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.post-entry .entry-header h2 {
+  font-size: var(--step-2);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  line-height: 1.15;
+}
+.post-entry .entry-content { margin: 0; color: var(--ink-muted); }
+
+.pagination a {
+  border-radius: 0;
+  background: var(--ink);
+  color: var(--paper);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+/* ---------- Home cover ---------- */
+
+.main > .cover {
+  grid-column: full-width;
+  display: grid;
+  grid-template-columns: inherit;
+  margin-block: calc(-1 * var(--gap)) 3rem;
+  border-block-end: 1px dashed var(--rule);
+}
+
+.cover-body {
+  grid-column: content;
+  position: relative;
+  display: grid;
+  justify-items: start;
+  gap: 1.75rem;
+  padding-block: clamp(4.5rem, 2rem + 8vw, 9rem) 3rem;
+}
+
+.cover-body h1 {
+  margin: 0;
+  font-size: var(--step-cover);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+/* Highlighter boxes, one per line. */
+.hl {
+  padding: 0.02em 0.18em;
+  background: var(--accent);
+  color: var(--on-accent);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.hl-2 { background: var(--accent-2); }
+
+.cover-blurb {
+  max-inline-size: 36rem;
+  margin: 0;
+  font-size: var(--step-1);
+  line-height: 1.5;
+}
+.cover-blurb p { display: inline; }
+
+.cover .social-icons { margin-inline-start: -10px; }
+
+/* Two offset bars in the top-end corner of the text column,
+   above the label. Decoration only, so they stay out of the flow. */
+.cover-deco { display: contents; }
+.cover-deco > span {
+  position: absolute;
+  inset-inline-end: 0;
+  block-size: 1.25rem;
+}
+.cover-deco .d-b {
+  inset-block-start: clamp(1.25rem, 0.5rem + 3vw, 3rem);
+  inline-size: clamp(5rem, 3rem + 8vw, 9rem);
+  background: var(--accent-2);
+}
+.cover-deco .d-a {
+  inset-block-start: calc(clamp(1.25rem, 0.5rem + 3vw, 3rem) + 1.25rem);
+  inset-inline-end: clamp(3rem, 2rem + 4vw, 6rem);
+  inline-size: clamp(6rem, 4rem + 8vw, 11rem);
+  background: var(--accent);
+}
+
+/* ---------- Archive, tags, search ---------- */
+
+.archive-year-header,
+.archive-month-header { font-weight: 500; letter-spacing: -0.01em; }
+.archive-year:not(:last-of-type) { border-block-end: 1px dashed var(--rule); }
+.archive-month:not(:last-of-type) { border-block-end: 1px dashed var(--rule); }
+.archive-meta,
+.archive-count {
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+@media (hover: hover) and (pointer: fine) {
+  .archive-entry:hover .archive-entry-title { text-decoration: underline 2px var(--accent-deep); text-underline-offset: 0.2em; }
+}
+
+.terms-tags a {
+  border-radius: 0;
+  border: 1px solid var(--rule);
+  background: var(--paper);
+}
+.terms-tags a:active { background: var(--accent); }
+@media (hover: hover) and (pointer: fine) {
+  .terms-tags a:hover { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+}
+
+#searchbox input {
+  border-radius: 0;
+  border: 1px solid var(--ink);
+  background: var(--paper);
+  font-family: var(--font-mono);
+  font-size: max(16px, 1rem);
+}
+#searchResults .focus { border-color: var(--ink); }
