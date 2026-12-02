@@ -179,9 +179,6 @@ button#theme-toggle:active { transform: scale(0.95); }
   font-size: 12px;
   transition: visibility 0.5s, opacity 0.8s linear;
 }
-@media screen and (max-width: 900px) {
-  .list .top-link { transform: translateY(-5rem); }
-}
 .top-link:focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 3px;
