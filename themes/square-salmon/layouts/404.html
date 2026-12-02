@@ -1,0 +1,10 @@
+{{- define "main" }}
+<header class="page-header">
+  <p class="kicker">//: 404</p>
+  <h1>{{ site.Params.notFound.title | default "Page not found" }}</h1>
+</header>
+<div class="not-found-body">
+  {{- with site.Params.notFound.paragraph }}<p>{{ . }}</p>{{ end }}
+  <p><a href="{{ "" | absLangURL }}">Go to the home page</a> or <a href="{{ "archives/" | absLangURL }}">browse the archive</a>.</p>
+</div>
+{{- end }}{{/* end main */ -}}

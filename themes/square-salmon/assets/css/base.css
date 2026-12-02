@@ -1,0 +1,131 @@
+/* Reset and base elements. */
+
+*,
+::after,
+::before {
+  box-sizing: border-box;
+}
+
+:root {
+  scrollbar-gutter: stable;
+  text-wrap: pretty;
+  overflow-wrap: break-word;
+  /* Geist has no italic: allow a synthesized oblique, never a fake bold. */
+  font-synthesis-weight: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+  overflow-y: scroll;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--step-0);
+  line-height: 1.6;
+  word-break: break-word;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+a,
+button,
+h1, h2, h3, h4, h5, h6 {
+  color: var(--ink);
+}
+
+article, aside, figcaption, figure, footer, header, hgroup, main, nav, section, table {
+  display: block;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  margin-block: 0;
+  line-height: 1.2;
+}
+h1, h2, h3, h4 { text-wrap: balance; }
+p { margin-block: 0; }
+
+ul { padding: 0; }
+figure, ul { margin: 0; }
+a { text-decoration: none; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  border-spacing: 0;
+  overflow-x: auto;
+  word-break: keep-all;
+}
+
+button, input, textarea {
+  padding: 0;
+  font: inherit;
+  background: 0 0;
+  border: 0;
+}
+input, textarea { outline: 0; }
+button, input[type=button], input[type=submit] { cursor: pointer; }
+input:-webkit-autofill,
+textarea:-webkit-autofill {
+  box-shadow: 0 0 0 50px var(--paper) inset;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  /* Images carry width and height attributes; keep their ratio when scaled. */
+  height: auto;
+}
+
+code { direction: ltr; }
+
+:focus-visible {
+  outline: max(2px, 0.08em) solid currentColor;
+  outline-offset: 0.25em;
+}
+
+/* Mono for labels, meta lines and navigation. */
+.kicker,
+.post-meta,
+.entry-footer,
+.nav,
+.footer,
+.toc,
+.post-tags,
+.paginav .title,
+.archive-meta,
+.archive-count,
+.terms-tags,
+.pagination {
+  font-family: var(--font-mono);
+}
+
+/* Black label with accent text, like "//: SECTION 1". */
+.kicker {
+  justify-self: start;
+  inline-size: fit-content;
+  margin: 0;
+  padding: 0.3em 0.8em;
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  background: var(--on-accent);
+  color: var(--accent);
+  /* Keeps the label's edge visible on a dark page. */
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+/* Highlighter boxes, one per line. */
+.hl {
+  padding: 0.02em 0.18em;
+  background: var(--accent);
+  color: var(--on-accent);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.hl-2 { background: var(--accent-2); }

@@ -1,0 +1,77 @@
+/* Fonts, palette and design tokens. Every color on the site derives from
+   the palette: two accents, a dark shade and a hue that tints the page. */
+
+@font-face {
+  font-family: "Geist";
+  src: url("/fonts/Geist-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url("/fonts/GeistMono-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+/* ---------- Palette ----------
+   Ocean Pale: #CD5C5C #FA8072 #F0E68C #66CDAA #5F9EA0.
+   Salmon leads, aquamarine is the second color, Indian red the dark shade. */
+
+:root {
+  --hue: 30;
+  --accent: #FA8072;
+  --accent-2: #66CDAA;
+  --accent-deep: #CD5C5C;
+}
+
+/* ---------- Light and dark ----------
+   head.html resolves data-theme to "light" or "dark". Without JavaScript it
+   stays "auto" and follows the OS. Tokens use light-dark(), so they switch
+   with color-scheme and are defined once. */
+
+:root { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+:root[data-theme="auto"] { color-scheme: light dark; }
+
+/* ---------- Tokens ---------- */
+
+:root {
+  --paper: light-dark(oklch(96.5% 0.012 var(--hue)), oklch(17% 0.012 var(--hue)));
+  --ink: light-dark(oklch(18% 0.012 var(--hue)), oklch(93% 0.012 var(--hue)));
+  --ink-muted: color-mix(in oklch, var(--ink) 62%, var(--paper));
+  --rule: color-mix(in oklch, var(--ink) 26%, var(--paper));
+  --tint: color-mix(in oklch, var(--accent) 14%, var(--paper));
+  /* Text on an accent fill: always dark, both accents are light. */
+  --on-accent: oklch(16% 0.012 var(--hue));
+
+  /* Code: a neutral surface, and token colors from the palette.
+     Light mode darkens each color so it reads on the pale page. */
+  --code-surface: color-mix(in oklch, var(--ink) 6%, var(--paper));
+  --syn-keyword: light-dark(oklch(from var(--accent) 0.52 c h), var(--accent));
+  --syn-string: light-dark(oklch(from var(--accent-2) 0.48 c h), var(--accent-2));
+  --syn-function: light-dark(oklch(from #5F9EA0 0.45 c h), oklch(from #5F9EA0 0.8 c h));
+  --syn-type: light-dark(oklch(from #F0E68C 0.5 0.11 h), #F0E68C);
+  --syn-literal: light-dark(oklch(from #CD5C5C 0.5 c h), oklch(from #CD5C5C 0.78 c h));
+
+  --font-sans: "Geist", system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, monospace;
+
+  --step-0: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+  --step-1: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
+  --step-2: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+  --step-title: clamp(2.5rem, 1.6rem + 3.6vw, 4.5rem);
+  --step-cover: clamp(4rem, 2.5rem + 6vw, 8.5rem);
+  --space-band: clamp(2rem, 1rem + 4vw, 4.5rem);
+
+  --gap: 24px;
+  --content-gap: 20px;
+  --nav-width: 1024px;
+  --main-width: 720px;
+  --header-height: 60px;
+  --footer-height: 60px;
+}
+
+@media screen and (max-width: 768px) {
+  :root { --gap: 14px; }
+}

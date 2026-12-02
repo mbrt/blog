@@ -1,0 +1,75 @@
+/* Inline code, code blocks and syntax colors. Hugo's highlighter (Chroma)
+   emits token classes (markup.highlight.noClasses: false); the colors come
+   from the palette tokens. */
+
+.post-content code {
+  line-height: 1.5;
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  background: var(--code-surface);
+  border-radius: 0;
+}
+
+/* Inline code */
+.post-content :not(pre) > code {
+  margin-inline: 0.1em;
+  padding: 0.1em 0.35em;
+  color: var(--ink);
+}
+.post-content a code { box-shadow: 0 -1px 0 var(--ink) inset; }
+.post-content table td code:only-child { margin: auto 0; }
+
+/* Code blocks */
+div.highlight,
+pre { position: relative; }
+
+.post-content pre { border: 1px solid var(--rule); }
+.post-content pre code {
+  display: grid;
+  margin: auto 0;
+  padding: 10px;
+  line-height: 1.6;
+  color: var(--ink);
+  overflow-x: auto;
+  word-break: break-all;
+}
+.post-content .highlight:not(table) {
+  margin: 10px auto;
+  background: var(--code-surface);
+  direction: ltr;
+  font-family: var(--font-mono);
+}
+.post-content .highlight pre {
+  margin: 0;
+  font-family: var(--font-mono);
+}
+.post-content li > .highlight { margin-inline-end: 0; }
+.post-content ul pre { margin-inline-start: calc(var(--gap) * -2); }
+
+.highlight pre.chroma code { padding: 8px 0; }
+.chroma .line { display: flex; }
+.highlight pre.chroma .line .cl { padding: 0 10px; }
+
+/* Language label in the corner, like the guide's figure tags. */
+.post-content .highlight code[data-lang]::before {
+  content: attr(data-lang);
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  padding: 0.15em 0.6em;
+  background: var(--rule);
+  color: var(--ink);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Token colors */
+.post-content .chroma :is(.k, .kd, .kn, .kp, .kr, .nt, .ow, .gd) { color: var(--syn-keyword); }
+.post-content .chroma :is(.s, .sa, .sb, .sc, .dl, .s2, .se, .sh, .si, .sx, .sr, .s1, .ss, .gi) { color: var(--syn-string); }
+.post-content .chroma :is(.nf, .fm, .nd) { color: var(--syn-function); }
+.post-content .chroma :is(.kt, .nc, .nb, .bp, .ne, .nn, .na) { color: var(--syn-type); }
+.post-content .chroma :is(.kc, .m, .mb, .mf, .mh, .mi, .il, .mo, .no) { color: var(--syn-literal); }
+/* Doc strings (Rust ///, Python docstrings) read as comments. */
+.post-content .chroma :is(.c, .ch, .cm, .c1, .cs, .cp, .cpf, .sd) { color: var(--ink-muted); font-style: italic; }
+.post-content .chroma .err { color: var(--syn-keyword); text-decoration: underline wavy; }

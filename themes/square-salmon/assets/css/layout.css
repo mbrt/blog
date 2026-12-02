@@ -1,0 +1,225 @@
+/* Page grid, title bands, header and footer. */
+
+/* ---------- Page grid ----------
+   main is a content grid so bands can go edge to edge. */
+
+.main {
+  --gutter: 1.5rem;
+  --content: 42rem;
+  position: relative;
+  display: grid;
+  align-content: start;
+  grid-template-columns:
+    [full-width-start] minmax(var(--gutter), 1fr)
+    [content-start] min(100% - var(--gutter) * 2, var(--content)) [content-end]
+    minmax(var(--gutter), 1fr) [full-width-end];
+  min-height: calc(100vh - var(--header-height) - var(--footer-height));
+  margin: auto;
+  padding-block: var(--gap);
+}
+.main > * { grid-column: content; }
+
+.post-single {
+  grid-column: full-width;
+  display: grid;
+  grid-template-columns: inherit;
+}
+.post-single > * { grid-column: content; }
+
+/* ---------- Bands (post title, page titles) ---------- */
+
+.post-single > .band,
+.main > .page-header {
+  grid-column: full-width;
+  display: grid;
+  grid-template-columns: inherit;
+  gap: 1.5rem;
+  padding-block: var(--space-band);
+  margin-block: calc(-1 * var(--gap)) 3rem;
+  background: var(--accent);
+  color: var(--on-accent);
+  border-block-end: 1px dashed var(--on-accent);
+}
+.band > *,
+.main > .page-header > * { grid-column: content; }
+
+/* Index pages (archive, tags, search) open with the second color,
+   the way the guide alternates its section openers. */
+.main > .page-header { background: var(--accent-2); }
+
+.post-title,
+.page-header h1 {
+  margin: 0;
+  font-size: var(--step-title);
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  color: inherit;
+}
+.page-header a { color: inherit; }
+
+.post-description {
+  margin-block: 10px 5px;
+  font-size: var(--step-1);
+  color: inherit;
+}
+.post-meta {
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: inherit;
+}
+
+/* Draft marker next to a title. */
+.entry-hint-parent {
+  display: flex;
+  justify-content: space-between;
+}
+.entry-hint { color: var(--ink-muted); }
+
+/* ---------- Header ---------- */
+
+.header { border-block-end: 1px dashed var(--rule); }
+
+/* One row down to phone width: spacing and sizes shrink with the screen
+   instead of the menu wrapping onto a second line. */
+.nav {
+  display: flex;
+  justify-content: space-between;
+  max-width: calc(var(--nav-width) + var(--gap) * 2);
+  margin-inline: auto;
+  line-height: var(--header-height);
+}
+.nav a { display: block; }
+
+.logo,
+#menu {
+  display: flex;
+  margin-block: auto;
+  margin-inline: clamp(0.75rem, 3vw, var(--gap));
+}
+.logo a {
+  font-size: clamp(1.05rem, 0.95rem + 0.5vw, 1.25rem);
+  font-weight: 600;
+}
+.logo-switches {
+  display: inline-flex;
+  margin: auto 4px;
+}
+
+#menu {
+  list-style: none;
+  word-break: keep-all;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+#menu li + li { margin-inline-start: clamp(0.75rem, 2.5vw, var(--gap)); }
+#menu a { font-size: clamp(0.85rem, 0.8rem + 0.25vw, 0.95rem); }
+#menu .active {
+  font-weight: 500;
+  text-decoration: underline 2px var(--accent-deep);
+  text-underline-offset: 0.35em;
+}
+
+/* The toggle shows the current preference: a monitor for system,
+   a moon for dark, a sun for light. */
+button#theme-toggle {
+  margin: auto 4px;
+  font-size: 26px;
+  border-radius: 0;
+}
+button#theme-toggle:active { transform: scale(0.95); }
+#theme-toggle :is(#system, #moon, #sun) { display: none; }
+:root[data-theme-pref="system"] #theme-toggle #system,
+:root[data-theme-pref="dark"] #theme-toggle #moon,
+:root[data-theme-pref="light"] #theme-toggle #sun { display: inline; }
+#theme-toggle:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* ---------- Footer ---------- */
+
+.footer {
+  max-width: calc(var(--main-width) + var(--gap) * 2);
+  margin: 3rem auto auto;
+  padding: 1.5rem var(--gap);
+  border-block-start: 1px dashed var(--rule);
+  font-size: 0.75rem;
+  line-height: 24px;
+  letter-spacing: 0.08em;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+.footer span { margin-inline: 1px; }
+.footer span:last-child { white-space: nowrap; }
+.footer a {
+  color: inherit;
+  border-block-end: 1px solid var(--ink-muted);
+}
+@media (hover: hover) and (pointer: fine) {
+  .footer a:hover {
+    color: var(--ink);
+    border-block-end-color: var(--ink);
+  }
+}
+
+/* ---------- Filled buttons: scroll-to-top and pagination ---------- */
+
+.top-link {
+  visibility: hidden;
+  position: fixed;
+  bottom: 60px;
+  right: 30px;
+  z-index: 99;
+  width: 42px;
+  height: 42px;
+  padding: 12px;
+  font-size: 12px;
+  transition: visibility 0.5s, opacity 0.8s linear;
+}
+@media screen and (max-width: 900px) {
+  .list .top-link { transform: translateY(-5rem); }
+}
+.top-link:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.pagination { display: flex; }
+.pagination .next { margin-inline-start: auto; }
+.pagination a {
+  padding: 0 16px;
+  font-size: 13px;
+  line-height: 36px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.top-link,
+.pagination a {
+  border-radius: 0;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .top-link:hover,
+  .pagination a:hover { background: color-mix(in oklch, var(--accent), black 12%); }
+}
+.top-link:active,
+.pagination a:active { transform: scale(0.96); }
+@media (prefers-reduced-motion: no-preference) {
+  .pagination a { transition: transform 160ms ease-out, background-color 160ms ease-out; }
+}
+
+/* ---------- Social icons ---------- */
+
+.social-icons a {
+  display: inline-flex;
+  padding: 10px;
+}
+.social-icons a svg {
+  height: 26px;
+  width: 26px;
+}
