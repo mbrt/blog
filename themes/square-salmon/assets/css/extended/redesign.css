@@ -217,18 +217,10 @@ button#theme-toggle { border-radius: 0; }
 
 /* The toggle shows the current preference: a monitor for system,
    a moon for dark, a sun for light. */
-:root[data-theme-pref] #theme-toggle :is(#moon, #sun) { display: none; }
+#theme-toggle :is(#system, #moon, #sun) { display: none; }
+:root[data-theme-pref="system"] #theme-toggle #system,
 :root[data-theme-pref="dark"] #theme-toggle #moon,
 :root[data-theme-pref="light"] #theme-toggle #sun { display: inline; }
-:root[data-theme-pref="system"] #theme-toggle::before {
-  content: "";
-  display: inline-block;
-  inline-size: 24px;
-  block-size: 18px;
-  vertical-align: middle;
-  background: currentColor;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2' y='3' width='20' height='14' rx='2'/%3E%3Cline x1='8' y1='21' x2='16' y2='21'/%3E%3Cline x1='12' y1='17' x2='12' y2='21'/%3E%3C/svg%3E") center / contain no-repeat;
-}
 button#theme-toggle:active { transform: scale(0.95); }
 
 .footer {

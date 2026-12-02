@@ -29,8 +29,6 @@
 </a>
 {{- end }}
 
-{{- partial "extend_footer.html" . }}
-
 <script>
     let menu = document.getElementById('menu');
     if (menu) {
@@ -84,66 +82,46 @@
 
 {{- if (not site.Params.disableThemeToggle) }}
 <script>
-    document.getElementById("theme-toggle").addEventListener("click", () => {
-        const html = document.querySelector("html");
-        if (html.dataset.theme === "dark") {
-            html.dataset.theme = 'light';
-            localStorage.setItem("pref-theme", 'light');
-        } else {
-            html.dataset.theme = 'dark';
-            localStorage.setItem("pref-theme", 'dark');
-        }
-    })
+    // Theme toggle: system -> dark -> light. head.html sets the initial state.
+    {
+        const root = document.documentElement;
+        const button = document.getElementById("theme-toggle");
+        const dark = window.matchMedia("(prefers-color-scheme: dark)");
+        const order = ["system", "dark", "light"];
+        const names = { system: "System", dark: "Dark", light: "Light" };
 
-</script>
-{{- end }}
+        const apply = (pref) => {
+            root.dataset.themePref = pref;
+            root.dataset.theme = pref === "system" ? (dark.matches ? "dark" : "light") : pref;
+            const next = order[(order.indexOf(pref) + 1) % order.length];
+            const label = `Theme: ${names[pref]}. Switch to ${names[next]}`;
+            button.setAttribute("aria-label", label);
+            button.title = `${label} (Alt + T)`;
+        };
 
-{{- if (and (eq .Kind "page") (ne .Layout "archives") (ne .Layout "search") (.Param "ShowCodeCopyButtons")) }}
-<script>
-    document.querySelectorAll('pre > code').forEach((codeblock) => {
-        const container = codeblock.parentNode.parentNode;
-
-        const copybutton = document.createElement('button');
-        copybutton.classList.add('copy-code');
-        copybutton.innerHTML = '{{- i18n "code_copy" | default "copy" }}';
-
-        function copyingDone() {
-            copybutton.innerHTML = '{{- i18n "code_copied" | default "copied!" }}';
-            setTimeout(() => {
-                copybutton.innerHTML = '{{- i18n "code_copy" | default "copy" }}';
-            }, 2000);
-        }
-
-        copybutton.addEventListener('click', (cb) => {
-            if ('clipboard' in navigator) {
-                navigator.clipboard.writeText(codeblock.textContent);
-                copyingDone();
-                return;
-            }
-
-            const range = document.createRange();
-            range.selectNodeContents(codeblock);
-            const selection = window.getSelection();
-            selection.removeAllRanges();
-            selection.addRange(range);
+        button.addEventListener("click", () => {
+            const pref = order[(order.indexOf(root.dataset.themePref) + 1) % order.length];
             try {
-                document.execCommand('copy');
-                copyingDone();
-            } catch (e) { };
-            selection.removeRange(range);
+                if (pref === "system") localStorage.removeItem("pref-theme");
+                else localStorage.setItem("pref-theme", pref);
+            } catch {}
+            apply(pref);
         });
 
-        if (container.classList.contains("highlight")) {
-            container.appendChild(copybutton);
-        } else if (container.parentNode.firstChild == container) {
-            // td containing LineNos
-        } else if (codeblock.parentNode.parentNode.parentNode.parentNode.parentNode.nodeName == "TABLE") {
-            // table containing LineNos and code
-            codeblock.parentNode.parentNode.parentNode.parentNode.parentNode.appendChild(copybutton);
-        } else {
-            // code blocks not having highlight as parent class
-            codeblock.parentNode.appendChild(copybutton);
-        }
-    });
+        // In system mode, follow the OS when it changes.
+        dark.addEventListener("change", () => {
+            if (root.dataset.themePref === "system") apply("system");
+        });
+
+        apply(order.includes(root.dataset.themePref) ? root.dataset.themePref : "system");
+    }
 </script>
 {{- end }}
+
+<script>
+    // On wide screens the table of contents sits beside the post: open it.
+    {
+        const toc = document.querySelector(".post-single > .toc details");
+        if (toc && window.matchMedia("(width >= 78rem)").matches) toc.open = true;
+    }
+</script>
