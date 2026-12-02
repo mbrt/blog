@@ -38,6 +38,15 @@
   /* Text on an accent fill: always dark, both accents are light. */
   --on-accent: oklch(16% 0.012 var(--hue));
 
+  /* Code: a neutral surface, and token colors from the palette.
+     Light mode darkens each color so it reads on the pale page. */
+  --code-surface: color-mix(in oklch, var(--ink) 6%, var(--paper));
+  --syn-keyword: light-dark(oklch(from var(--accent) 0.52 c h), var(--accent));
+  --syn-string: light-dark(oklch(from var(--accent-2) 0.48 c h), var(--accent-2));
+  --syn-function: light-dark(oklch(from #5F9EA0 0.45 c h), oklch(from #5F9EA0 0.8 c h));
+  --syn-type: light-dark(oklch(from #F0E68C 0.5 0.11 h), #F0E68C);
+  --syn-literal: light-dark(oklch(from #CD5C5C 0.5 c h), oklch(from #CD5C5C 0.78 c h));
+
   --font-sans: "Geist", system-ui, sans-serif;
   --font-mono: "Geist Mono", ui-monospace, monospace;
 
@@ -56,7 +65,8 @@
   --content: var(--ink);
   --tertiary: var(--rule);
   --border: var(--rule);
-  --code-bg: var(--tint);
+  --code-bg: var(--code-surface);
+  --code-block-bg: var(--code-surface);
   --radius: 0;
 }
 
@@ -96,7 +106,7 @@ body {
 .footer,
 .toc,
 .post-tags,
-.paginav,
+.paginav .title,
 .archive-meta,
 .archive-count,
 .terms-tags,
@@ -206,7 +216,30 @@ button#theme-toggle:active { transform: scale(0.95); }
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
-.top-link { border-radius: 0; background: var(--ink); color: var(--paper); }
+/* Filled buttons: pagination and scroll-to-top. */
+.top-link,
+.pagination a {
+  border-radius: 0;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.top-link:hover,
+.pagination a:hover { color: var(--on-accent); }
+@media (hover: hover) and (pointer: fine) {
+  .top-link:hover,
+  .pagination a:hover { background: color-mix(in oklch, var(--accent), black 12%); }
+}
+.top-link:active,
+.pagination a:active { transform: scale(0.96); }
+@media (prefers-reduced-motion: no-preference) {
+  .pagination a { transition: transform 160ms ease-out, background-color 160ms ease-out; }
+}
+/* PaperMod sets outline: 0 on focus; bring a visible ring back. */
+.top-link:focus-visible,
+#theme-toggle:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
 
 /* ---------- Post body ---------- */
 
@@ -239,12 +272,13 @@ button#theme-toggle:active { transform: scale(0.95); }
 }
 
 .post-content :not(pre) > code {
-  font-family: var(--font-mono);
   margin-inline: 0.1em;
+  padding: 0.1em 0.35em;
+  font-family: var(--font-mono);
   font-size: 0.85em;
   border-radius: 0;
-  background: var(--tint);
-  border: 1px solid color-mix(in oklch, var(--accent-deep) 35%, transparent);
+  background: var(--code-surface);
+  color: var(--ink);
 }
 .post-content pre code,
 .post-content .highlight pre,
@@ -252,6 +286,38 @@ button#theme-toggle:active { transform: scale(0.95); }
   font-family: var(--font-mono);
   border-radius: 0;
 }
+.post-content pre code {
+  color: var(--ink);
+  font-size: 0.85em;
+  line-height: 1.6;
+}
+.post-content pre { border: 1px solid var(--rule); }
+.post-content .highlight { position: relative; }
+
+/* Language label in the corner, like the guide's figure tags. */
+.post-content .highlight code[data-lang]::before {
+  content: attr(data-lang);
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  padding: 0.15em 0.6em;
+  background: var(--rule);
+  color: var(--ink);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Token colors. The first rule resets PaperMod's own chroma theme. */
+.post-content .chroma span { color: inherit; font-style: normal; font-weight: inherit; background: none; }
+.post-content .chroma :is(.k, .kd, .kn, .kp, .kr, .nt, .ow, .gd) { color: var(--syn-keyword); }
+.post-content .chroma :is(.s, .sa, .sb, .sc, .dl, .s2, .se, .sh, .si, .sx, .sr, .s1, .ss, .gi) { color: var(--syn-string); }
+.post-content .chroma :is(.nf, .fm, .fn-call, .nd) { color: var(--syn-function); }
+.post-content .chroma :is(.kt, .nc, .nb, .bp, .ne, .nn, .na) { color: var(--syn-type); }
+.post-content .chroma :is(.kc, .m, .mb, .mf, .mh, .mi, .il, .mo, .no) { color: var(--syn-literal); }
+/* Doc strings (Rust ///, Python docstrings) read as comments. */
+.post-content .chroma :is(.c, .ch, .cm, .c1, .cs, .cp, .cpf, .sd) { color: var(--ink-muted); font-style: italic; }
+.post-content .chroma .err { color: var(--syn-keyword); text-decoration: underline wavy; }
 
 .post-content blockquote {
   margin-inline: 0;
@@ -323,13 +389,63 @@ button#theme-toggle:active { transform: scale(0.95); }
   .post-tags a:hover { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 }
 
+.post-tags a { color: var(--ink); }
+
+/* Previous and next posts: two cards, each with a colored label. */
 .paginav {
+  gap: 1rem;
+  border: 0;
+  background: none;
+  line-height: 1.3;
+}
+.paginav br { display: none; }
+.paginav a {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem 1.25rem;
   border-radius: 0;
   border: 1px solid var(--rule);
-  background: var(--tint);
+  background: var(--paper);
+  font-size: var(--step-1);
+  font-weight: 500;
+  letter-spacing: -0.01em;
 }
-.paginav .title { letter-spacing: 0.1em; color: var(--ink-muted); }
+.paginav .prev { align-items: start; }
+.paginav .next { align-items: end; }
+.paginav .title {
+  padding: 0.2em 0.6em;
+  background: var(--accent-2);
+  color: var(--on-accent);
+  font-size: 0.7rem;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+}
+.paginav span:hover:not(.title) { box-shadow: none; }
+.paginav a:active { transform: scale(0.98); }
+@media (prefers-reduced-motion: no-preference) {
+  .paginav a { transition: transform 160ms ease-out, background-color 160ms ease-out; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .paginav a:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+  }
+}
+
+/* Share icons sit on the page, no box. */
+.share-buttons {
+  border: 0;
+  background: none;
+  padding-inline: 0;
+}
+.share-buttons a { color: var(--ink-muted); }
 .share-buttons a svg { border-radius: 0; }
+.share-buttons a:active { transform: scale(0.95); }
+@media (hover: hover) and (pointer: fine) {
+  .share-buttons a:hover { color: var(--accent-deep); }
+}
 
 /* ---------- Post list cards ---------- */
 
@@ -383,9 +499,6 @@ button#theme-toggle:active { transform: scale(0.95); }
 .post-entry .entry-content { margin: 0; color: var(--ink-muted); }
 
 .pagination a {
-  border-radius: 0;
-  background: var(--ink);
-  color: var(--paper);
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }

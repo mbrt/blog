@@ -89,7 +89,8 @@ markup:
       unsafe: true
   highlight:
     guessSyntax: false
-    style: dracula
+    # Emit token classes; colors come from assets/css/extended/redesign.css.
+    noClasses: false
 
 services:
   x:
