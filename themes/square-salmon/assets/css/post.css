@@ -133,6 +133,9 @@ h1 > a > svg { display: inline; }
 
 /* Figures sit on a tinted dotted panel, like the guide's diagrams. */
 .post-content img {
+  /* The width attribute is the picture's own width, inside the panel. */
+  box-sizing: content-box;
+  max-width: calc(100% - 2rem - 2px);
   margin: 1rem auto;
   padding: 1rem;
   border: 1px solid var(--rule);

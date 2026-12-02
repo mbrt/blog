@@ -78,6 +78,8 @@ textarea:-webkit-autofill {
 img {
   display: block;
   max-width: 100%;
+  /* Images carry width and height attributes; keep their ratio when scaled. */
+  height: auto;
 }
 
 code { direction: ltr; }

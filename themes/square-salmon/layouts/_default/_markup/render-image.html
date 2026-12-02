@@ -1,5 +1,10 @@
+{{- /* Images get width and height attributes, so the browser reserves their
+       space before they load. Without them, lazy images grow from zero height
+       while the page scrolls, and in-page links stop short of their target. */ -}}
 {{- $u := urls.Parse .Destination -}}
 {{- $src := $u.String -}}
+{{- $width := "" -}}
+{{- $height := "" -}}
 {{- if not $u.IsAbs -}}
   {{- $path := strings.TrimPrefix "./" $u.Path }}
   {{- with or (.PageInner.Resources.Get $path) (resources.Get $path) -}}
@@ -10,9 +15,32 @@
     {{- with $u.Fragment -}}
       {{- $src = printf "%s#%s" $src . -}}
     {{- end -}}
+    {{- if eq .MediaType.SubType "svg" -}}
+      {{- /* Hugo can't measure SVGs: read width and height from the root
+             element, converting mm and pt to CSS pixels like the browser. */ -}}
+      {{- with findRE `<svg\b[^>]*>` .Content 1 -}}
+        {{- $root := index . 0 -}}
+        {{- $sizes := slice -}}
+        {{- range slice "width" "height" -}}
+          {{- with findRESubmatch (printf `\s%s\s*=\s*"([0-9.]+)(px|mm|pt)?"` .) $root 1 -}}
+            {{- $m := index . 0 -}}
+            {{- $unit := index $m 2 -}}
+            {{- $scale := cond (eq $unit "mm") (div 96.0 25.4) (cond (eq $unit "pt") (div 96.0 72.0) 1.0) -}}
+            {{- $sizes = $sizes | append (string (int (math.Round (mul (float (index $m 1)) $scale)))) -}}
+          {{- end -}}
+        {{- end -}}
+        {{- if eq (len $sizes) 2 -}}
+          {{- $width = index $sizes 0 -}}
+          {{- $height = index $sizes 1 -}}
+        {{- end -}}
+      {{- end -}}
+    {{- else if in (slice "png" "jpeg" "gif" "webp") .MediaType.SubType -}}
+      {{- $width = string .Width -}}
+      {{- $height = string .Height -}}
+    {{- end -}}
   {{- end -}}
 {{- end -}}
-{{- $attributes := merge .Attributes (dict "alt" .Text "src" $src "title" (.Title | transform.HTMLEscape) "loading" "lazy") -}}
+{{- $attributes := merge .Attributes (dict "alt" .Text "src" $src "title" (.Title | transform.HTMLEscape) "loading" "lazy" "width" $width "height" $height) -}}
 <img
   {{- range $k, $v := $attributes -}}
     {{- if $v -}}
