@@ -1,0 +1,305 @@
+/* Post body, table of contents and post footer. */
+
+/* ---------- Body ---------- */
+
+.post-content {
+  margin: 30px 0;
+  line-height: 1.6;
+  color: var(--ink);
+}
+
+.post-content h1 {
+  margin: 40px auto 32px;
+  font-size: 40px;
+}
+.post-content h2 {
+  margin: 3rem auto 24px;
+  padding-block-start: 1.5rem;
+  border-block-start: 1px dashed var(--rule);
+  font-size: 32px;
+}
+.post-content h3,
+.post-content h4,
+.post-content h5,
+.post-content h6 { margin: 24px 0 16px; }
+.post-content h3 { font-size: 24px; }
+.post-content h4 { font-size: 16px; }
+.post-content h5 { font-size: 14px; }
+.post-content h6 { font-size: 12px; }
+.post-content h2,
+.post-content h3 {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* Heading anchors appear on hover. */
+h1:hover .anchor,
+h2:hover .anchor,
+h3:hover .anchor,
+h4:hover .anchor,
+h5:hover .anchor,
+h6:hover .anchor {
+  display: inline-flex;
+  margin-inline-start: 8px;
+  font-weight: 500;
+  color: var(--ink-muted);
+  user-select: none;
+}
+h1 > a > svg { display: inline; }
+
+.post-content a {
+  text-decoration: underline 1px;
+  text-underline-offset: 0.2em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.post-content a:active { background: var(--accent); color: var(--on-accent); }
+@media (hover: hover) and (pointer: fine) {
+  .post-content a:hover {
+    background: var(--accent);
+    color: var(--on-accent);
+    text-decoration-color: transparent;
+  }
+}
+
+.post-content del { text-decoration: line-through; }
+
+.post-content dl,
+.post-content ol,
+.post-content p,
+.post-content figure,
+.post-content ul { margin-bottom: var(--content-gap); }
+.post-content ol,
+.post-content ul { padding-inline-start: 20px; }
+.post-content li { margin-top: 5px; }
+.post-content li p { margin-bottom: 0; }
+.post-content dl {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+}
+.post-content dt {
+  width: 25%;
+  font-weight: 700;
+}
+.post-content dd {
+  width: 75%;
+  margin-inline-start: 0;
+  padding-inline-start: 10px;
+}
+.post-content dd ~ dd,
+.post-content dt ~ dt { margin-top: 10px; }
+
+.post-content blockquote {
+  margin: 20px 0;
+  padding: 0.75rem 1.25rem;
+  border-inline-start: 4px solid var(--accent);
+  background: var(--tint);
+  color: var(--ink);
+}
+
+.post-content hr {
+  height: 2px;
+  margin: 30px 0;
+  border: 0;
+  border-block-start: 1px dashed var(--rule);
+}
+
+.post-content iframe { max-width: 100%; }
+
+/* Tables in the guide's style: black header row in mono caps. */
+.post-content table {
+  margin-bottom: var(--content-gap);
+  border: 1px solid var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.post-content table th,
+.post-content table td {
+  min-width: 80px;
+  padding: 8px 5px;
+  line-height: 1.5;
+  border-bottom: 1px solid var(--rule);
+}
+.post-content table th {
+  text-align: start;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Figures sit on a tinted dotted panel, like the guide's diagrams. */
+.post-content img {
+  margin: 1rem auto;
+  padding: 1rem;
+  border: 1px solid var(--rule);
+  background:
+    radial-gradient(circle, var(--rule) 0.6px, transparent 0.8px) 0 0 / 12px 12px,
+    var(--tint);
+}
+.post-content figure.align-center { text-align: center; }
+.post-content figure > figcaption {
+  margin: 8px 0 16px;
+  font-weight: bold;
+}
+.post-content figure > figcaption > p { font-weight: normal; }
+.post-content figure > figcaption,
+.post-content figure > figcaption > p {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.footnotes { font-size: 0.9em; }
+
+/* ---------- Table of contents ---------- */
+
+.toc {
+  margin-block-end: 2.5rem;
+  padding: 0.4em;
+  border: 1px dashed var(--rule);
+  font-size: 0.85rem;
+}
+.toc details summary {
+  margin-inline-start: 10px;
+  cursor: zoom-in;
+  user-select: none;
+}
+.toc details[open] summary { cursor: zoom-out; }
+.toc .details {
+  display: inline;
+  font-weight: 500;
+}
+.toc .inner {
+  margin: 5px 20px;
+  padding: 0 10px;
+  opacity: 0.9;
+}
+.toc li ul { margin-inline-start: var(--gap); }
+@media (hover: hover) and (pointer: fine) {
+  .toc a:hover { box-shadow: 0 1px 0; }
+}
+
+/* On wide screens the table of contents moves beside the text and stays
+   in view. Its grid area spans the rows of the post body, so it sticks
+   for the whole post. */
+@media (width >= 78rem) {
+  .post-single > .toc {
+    grid-column: content-end / full-width-end;
+    grid-row: 2 / span 2;
+    align-self: start;
+    position: sticky;
+    inset-block-start: 1.5rem;
+    max-inline-size: 17rem;
+    max-block-size: calc(100svh - 3rem);
+    margin-inline-start: 2.5rem;
+    overflow-y: auto;
+    border: 0;
+    border-inline-start: 1px dashed var(--rule);
+    padding: 0 0 0 1rem;
+    font-size: 0.75rem;
+  }
+  .post-single > .toc .inner { margin: 0.5rem 0 0; padding: 0; }
+  .post-single > .toc ul { padding-inline-start: 0; list-style: none; }
+  .post-single > .toc li ul { margin-inline-start: 0.9rem; }
+  .post-single > .toc li { margin-block: 0.3rem; }
+  .post-single > .toc summary { margin-inline-start: 0; }
+}
+
+/* ---------- Post footer ---------- */
+
+.post-footer { margin-top: var(--content-gap); }
+.post-footer > * { margin-bottom: 10px; }
+
+.post-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.post-tags li { display: inline-block; }
+.post-tags a {
+  display: block;
+  padding: 0 14px;
+  border: 1px solid var(--rule);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 0.8rem;
+  line-height: 34px;
+  text-transform: lowercase;
+}
+.post-tags a:active { background: var(--accent); color: var(--on-accent); }
+@media (hover: hover) and (pointer: fine) {
+  .post-tags a:hover { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+}
+
+/* Previous and next posts: two cards, each with a colored label. */
+.paginav {
+  display: flex;
+  gap: 1rem;
+  line-height: 1.3;
+}
+.paginav br { display: none; }
+.paginav a {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem 1.25rem;
+  border: 1px solid var(--rule);
+  background: var(--paper);
+  font-size: var(--step-1);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.paginav .prev,
+.paginav .next { width: 50%; }
+.paginav .prev { align-items: start; }
+.paginav .next {
+  align-items: end;
+  margin-inline-start: auto;
+  text-align: right;
+}
+.paginav .title {
+  padding: 0.2em 0.6em;
+  background: var(--accent-2);
+  color: var(--on-accent);
+  font-size: 0.7rem;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.paginav a:active { transform: scale(0.98); }
+@media (prefers-reduced-motion: no-preference) {
+  .paginav a { transition: transform 160ms ease-out, background-color 160ms ease-out; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .paginav a:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+  }
+}
+
+/* Share icons sit on the page, no box. */
+.share-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px 0;
+  overflow-x: auto;
+}
+.share-buttons li,
+.share-buttons a { display: inline-flex; }
+.share-buttons a { color: var(--ink-muted); }
+.share-buttons a:not(:last-of-type) { margin-inline-end: 12px; }
+.share-buttons a:active { transform: scale(0.95); }
+@media (hover: hover) and (pointer: fine) {
+  .share-buttons a:hover { color: var(--accent-deep); }
+}
+@media screen and (max-width: 340px) {
+  .share-buttons { justify-content: unset; }
+}

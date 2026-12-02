@@ -1,0 +1,24 @@
+/* Scrollbars (WebKit and Blink). */
+
+::-webkit-scrollbar-track { background: 0 0; }
+::-webkit-scrollbar-thumb {
+  background: var(--rule);
+  border: 5px solid var(--paper);
+}
+::-webkit-scrollbar-thumb:hover { background: var(--ink-muted); }
+::-webkit-scrollbar { background: var(--paper); }
+
+/* Code blocks scroll sideways: a slimmer thumb on the code surface. */
+.post-content ::-webkit-scrollbar-thumb {
+  border: 2px solid var(--code-surface);
+  background: rgb(113, 113, 117);
+}
+.post-content ::-webkit-scrollbar-thumb:hover { background: rgb(163, 163, 165); }
+.post-content table::-webkit-scrollbar-thumb { border-width: 2px; }
+
+@media screen and (min-width: 768px) {
+  ::-webkit-scrollbar {
+    width: 19px;
+    height: 11px;
+  }
+}
