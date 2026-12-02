@@ -197,7 +197,7 @@ body {
 /* ---------- Header and footer ---------- */
 
 .header { border-block-end: 1px dashed var(--rule); }
-.logo a { font-family: var(--font-mono); font-size: 1.25rem; font-weight: 600; }
+.logo a { font-family: var(--font-mono); font-weight: 600; }
 #menu a { font-size: 0.95rem; }
 #menu .active {
   border-block-end: 0;
@@ -206,6 +206,14 @@ body {
 }
 
 button#theme-toggle { border-radius: 0; }
+
+/* Header on one row down to phone width: spacing and sizes shrink with
+   the screen instead of the menu wrapping onto a second line. */
+.nav { flex-wrap: nowrap; }
+.logo, #menu { margin-inline: clamp(0.75rem, 3vw, var(--gap)); }
+.logo a { font-size: clamp(1.05rem, 0.95rem + 0.5vw, 1.25rem); }
+#menu li + li { margin-inline-start: clamp(0.75rem, 2.5vw, var(--gap)); }
+#menu a { font-size: clamp(0.85rem, 0.8rem + 0.25vw, 0.95rem); }
 
 /* The toggle shows the current preference: a monitor for system,
    a moon for dark, a sun for light. */
@@ -390,6 +398,37 @@ button#theme-toggle:active { transform: scale(0.95); }
   font-size: 0.85rem;
 }
 
+/* On wide screens the table of contents moves beside the text and stays
+   in view. Its grid area spans the rows of the post body, so it sticks
+   for the whole post. */
+@media (width >= 78rem) {
+  .post-single > .toc {
+    grid-column: content-end / full-width-end;
+    grid-row: 2 / span 2;
+    align-self: start;
+    position: sticky;
+    inset-block-start: 1.5rem;
+    max-inline-size: 17rem;
+    max-block-size: calc(100svh - 3rem);
+    margin-inline-start: 2.5rem;
+    overflow-y: auto;
+    border: 0;
+    border-inline-start: 1px dashed var(--rule);
+    padding: 0 0 0 1rem;
+    font-size: 0.75rem;
+  }
+  .post-single > .toc .inner { margin: 0.5rem 0 0; padding: 0; }
+  .post-single > .toc ul { padding-inline-start: 0; list-style: none; }
+  .post-single > .toc li ul { margin-inline-start: 0.9rem; }
+  .post-single > .toc li { margin-block: 0.3rem; }
+  .post-single > .toc summary { margin-inline-start: 0; }
+}
+
+/* ---------- 404 ---------- */
+
+.not-found-body { font-size: var(--step-1); }
+.not-found-body a { text-decoration: underline 1px; text-underline-offset: 0.2em; }
+
 /* ---------- Post footer ---------- */
 
 .post-tags a {
@@ -464,10 +503,7 @@ button#theme-toggle:active { transform: scale(0.95); }
 
 /* ---------- Post list cards ---------- */
 
-.main { counter-reset: entry; }
-
 .post-entry {
-  counter-increment: entry;
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
@@ -497,8 +533,12 @@ button#theme-toggle:active { transform: scale(0.95); }
   text-transform: uppercase;
   color: var(--ink-muted);
 }
-.post-entry .entry-footer::before {
-  content: counter(entry, decimal-leading-zero);
+/* The post number from post_meta.html shows only on cards.
+   The author shows only on post pages: every post has the same one. */
+.entry-num { display: none; }
+:is(.post-entry, .archive-entry) .meta-author { display: none; }
+.post-entry .entry-num {
+  display: inline;
   margin-inline-end: 0.75rem;
   padding: 0.15em 0.45em;
   border: 1px solid var(--accent-deep);

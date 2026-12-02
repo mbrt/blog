@@ -46,6 +46,7 @@ params:
 
   defaultTheme: auto
   ShowShareButtons: true
+  ShareButtons: ["x", "linkedin", "ycombinator"]
   ShowReadingTime: true
   displayFullLangName: true
   ShowPostNavLinks: true

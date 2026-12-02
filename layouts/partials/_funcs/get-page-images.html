@@ -1,0 +1,4 @@
+{{- /* PaperMod's opengraph.html calls this path, which otherwise resolves to
+       Hugo's built-in helper. Delegate to the theme's helper, overridden in
+       partials/templates/_funcs, so Open Graph and Twitter get the same images. */ -}}
+{{- return partial "templates/_funcs/get-page-images.html" . -}}

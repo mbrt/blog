@@ -1,0 +1,51 @@
+{{- /* Social preview card for a post: 1200x630, the salmon title band with
+       the "//: tag" label, the title and the reading time. Returns the image
+       resource, or false for pages that are not posts.
+
+       assets/images/og-base.png holds the static parts (background, corner
+       bars, dashed rule). To redraw it:
+         convert -size 1200x630 xc:'#FA8072' -fill '#66CDAA' -draw 'rectangle 900,0 1119,27' \
+           -fill '#16100E' -draw 'rectangle 680,28 979,55' -fill none -stroke '#16100E' \
+           -strokewidth 2 -draw 'stroke-dasharray 8 6 path "M 80,530 L 1120,530"' og-base.png */ -}}
+{{- $img := false }}
+{{- if and .IsPage (in site.Params.mainSections .Type) }}
+  {{- $ink := "#16100E" }}
+  {{- $salmon := "#FA8072" }}
+  {{- $sans := resources.Get "fonts/Geist-Regular.ttf" }}
+  {{- $mono := resources.Get "fonts/GeistMono-Medium.ttf" }}
+  {{- $filters := slice }}
+
+  {{- /* Label: a dark box sized from the text. Geist Mono advances 0.6em per character. */}}
+  {{- with .GetTerms "tags" }}
+    {{- $label := printf "//: %s" (upper (index . 0).LinkTitle) }}
+    {{- $w := add (int (mul (len $label) 13.2)) 32 }}
+    {{- $box := (resources.Get "images/og-ink.png").Resize (printf "%dx40" $w) }}
+    {{- $filters = $filters | append (images.Overlay $box 80 80) }}
+    {{- $filters = $filters | append (images.Text $label (dict "font" $mono "size" 22 "color" $salmon "x" 96 "y" 88)) }}
+  {{- end }}
+
+  {{- /* Title: wrapped by character count, since images.Text only wraps at
+         the image edge. Geist averages about 0.5em per character. */}}
+  {{- $size := cond (gt (len .Title) 48) 68 84 }}
+  {{- $max := int (div 1000.0 (mul $size 0.5)) }}
+  {{- $lines := slice }}
+  {{- $line := "" }}
+  {{- range split .Title " " }}
+    {{- if and $line (gt (add (len $line) (len .) 1) $max) }}
+      {{- $lines = $lines | append $line }}
+      {{- $line = . }}
+    {{- else }}
+      {{- $line = cond (eq $line "") . (printf "%s %s" $line .) }}
+    {{- end }}
+  {{- end }}
+  {{- $lines = $lines | append $line }}
+  {{- $filters = $filters | append (images.Text (delimit $lines "\n") (dict "font" $sans "size" $size "color" $ink "x" 80 "y" 170 "linespacing" 4)) }}
+
+  {{- /* Footer, below the dashed rule. */}}
+  {{- $foot := dict "font" $mono "size" 22 "color" $ink "y" 556 }}
+  {{- $filters = $filters | append (images.Text (upper (urls.Parse site.BaseURL).Host) (merge $foot (dict "x" 80))) }}
+  {{- $filters = $filters | append (images.Text (printf "%d MIN READ" .ReadingTime) (merge $foot (dict "x" 1120 "alignx" "right"))) }}
+
+  {{- $img = (resources.Get "images/og-base.png") | images.Filter $filters | resources.Copy (path.Join .RelPermalink "og.png") }}
+{{- end }}
+{{- return $img }}

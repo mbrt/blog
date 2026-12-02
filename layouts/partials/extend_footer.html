@@ -41,3 +41,10 @@
   });
 </script>
 {{- end }}
+<script>
+  // On wide screens the table of contents sits beside the post: open it.
+  {
+    const toc = document.querySelector(".post-single > .toc details");
+    if (toc && window.matchMedia("(width >= 78rem)").matches) toc.open = true;
+  }
+</script>
