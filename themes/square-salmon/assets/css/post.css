@@ -143,6 +143,23 @@ h1 > a > svg { display: inline; }
     radial-gradient(circle, var(--rule) 0.6px, transparent 0.8px) 0 0 / 12px 12px,
     var(--tint);
 }
+/* On narrow screens the panel costs too much width: show images bare,
+   and let images in top-level paragraphs (linked or not) fill the screen
+   edge to edge, across the page gutters. Inside lists or quotes they keep
+   the column. */
+@media (width < 40rem) {
+  .post-content img {
+    max-width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  :is(.post-content > p, .post-content > p > a) > img {
+    width: calc(100% + 2 * var(--gutter));
+    max-width: none;
+    margin-inline: calc(-1 * var(--gutter));
+  }
+}
 .post-content figure.align-center { text-align: center; }
 .post-content figure > figcaption {
   margin: 8px 0 16px;
