@@ -1,6 +1,6 @@
 baseURL: "https://blog.mbrt.dev/"
 title: mbrt blog
-theme: PaperMod
+theme: square-salmon
 
 enableInlineShortcodes: true
 enableRobotsTXT: true
