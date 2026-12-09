@@ -75,6 +75,13 @@ markup:
   goldmark:
     renderer:
       unsafe: true
+    extensions:
+      # Math is rendered at build time by render-passthrough.html.
+      passthrough:
+        enable: true
+        delimiters:
+          block: [['\[', '\]'], ['$$', '$$']]
+          inline: [['\(', '\)']]
   highlight:
     guessSyntax: false
     # Emit token classes; colors come from assets/css/extended/redesign.css.

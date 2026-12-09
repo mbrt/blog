@@ -1,0 +1,11 @@
+{{- /* Renders LaTeX to HTML at build time with KaTeX. head.html loads the
+       KaTeX stylesheet only on pages that set "hasMath". */}}
+{{- $opts := dict "output" "htmlAndMathml" "displayMode" (eq .Type "block") }}
+{{- with try (transform.ToMath .Inner $opts) }}
+  {{- with .Err }}
+    {{- errorf "Failed to render math at %s: %s" $.Position . }}
+  {{- else }}
+    {{- .Value }}
+    {{- $.Page.Store.Set "hasMath" true }}
+  {{- end }}
+{{- end -}}

@@ -323,3 +323,9 @@ h1 > a > svg { display: inline; }
 @media screen and (max-width: 340px) {
   .share-buttons { justify-content: unset; }
 }
+
+/* Wide display math scrolls on its own instead of widening the page. */
+.post-content .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+}

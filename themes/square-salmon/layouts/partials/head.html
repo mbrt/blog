@@ -35,6 +35,14 @@
 <link rel="preload" href="/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/GeistMono-Variable.woff2" as="font" type="font/woff2" crossorigin>
 
+{{- /* Math: the passthrough render hook sets "hasMath" while rendering the
+       content. The head renders before the content, so render it here first
+       (Hugo caches the result). */}}
+{{- if .IsPage }}{{ $_ := .Content }}{{ end }}
+{{- if .Store.Get "hasMath" }}
+<link rel="stylesheet" href="/katex/katex.min.css">
+{{- end }}
+
 {{- /* Search */}}
 {{- if (eq .Layout `search`) -}}
 <link crossorigin="anonymous" rel="preload" as="fetch" href="../index.json">
